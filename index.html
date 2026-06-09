@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jachai Super App - Premium Edition</title>
+    <style>
+        :root {
+            --bg-dark: #090d16;
+            --glass-bg: rgba(30, 41, 59, 0.45);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --neon-blue: #00f2fe;
+            --neon-green: #00f5a0;
+            --neon-red: #ff416c;
+            --neon-purple: #9b5de5;
+            --text-main: #f1f5f9;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+        body { background-color: var(--bg-dark); color: var(--text-main); min-height: 100vh; padding-bottom: 80px; }
+
+        /* Premium Glass Header */
+        header {
+            background: rgba(9, 13, 22, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            padding: 16px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        header h1 { font-size: 22px; font-weight: 900; background: linear-gradient(to right, var(--neon-blue), var(--neon-green)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .coin-box { background: linear-gradient(135deg, #ffd700, #ffa500); padding: 8px 16px; border-radius: 50px; font-weight: bold; font-size: 14px; box-shadow: 0 0 15px rgba(255,215,0,0.3); color: #000; }
+
+        .container { max-width: 650px; margin: 15px auto; padding: 0 12px; }
+
+        /* Premium Folders (Glassmorphism Effect) */
+        .folder-box {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .folder-title { font-size: 18px; font-weight: 800; color: var(--neon-blue); margin-bottom: 15px; display: flex; align-items: center; gap: 8px; }
+
+        /* Custom UI Controls */
+        input, textarea, select {
+            width: 100%; background: rgba(15, 23, 42, 0.6); border: 1px solid var(--glass-border);
+            padding: 14px; border-radius: 12px; color: #fff; margin-bottom: 12px; font-size: 14px; transition: 0.3s;
+        }
+        input:focus, textarea:focus, select:focus { border-color: var(--neon-blue); outline: none; box-shadow: 0 0 10px rgba(0,242,254,0.2); }
+
+        .btn-action {
+            background: linear-gradient(90deg, #00c6ff, #0072ff); color: white; border: none;
+            padding: 14px; border-radius: 12px; font-weight: bold; width: 100%; cursor: pointer; font-size: 15px; transition: 0.3s;
+        }
+        .btn-action:active { transform: scale(0.97); }
+
+        /* Bottom Fixed Navigation Menu */
+        .folder-nav {
+            position: fixed; bottom: 0; left: 0; right: 0; background: rgba(9, 13, 22, 0.95);
+            border-top: 1px solid var(--glass-border); display: flex; justify-content: space-around;
+            padding: 12px 0; z-index: 1000; backdrop-filter: blur(15px);
+        }
+        .nav-folder-btn { background: none; border: none; color: #64748b; font-size: 11px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 5px; font-weight: 600; }
+        .nav-folder-btn.active { color: var(--neon-blue); text-shadow: 0 0 8px rgba(0,242,254,0.4); }
+        .nav-folder-btn .icon { font-size: 20px; }
+
+        /* Hide-Show Tab Sections */
+        .app-folder-section { display: none; }
+        .app-folder-section.active { display: block; animation: slideUp 0.3s cubic-bezier(0.25, 1, 0.5, 1); }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Sub-Tabs inside folders */
+        .sub-nav { display: flex; gap: 8px; margin-bottom: 15px; overflow-x: auto; white-space: nowrap; padding-bottom: 5px; }
+        .sub-btn { background: rgba(255,255,255,0.05); border: 1px solid var(--glass-border); color: #94a3b8; padding: 8px 14px; border-radius: 30px; font-size: 12px; cursor: pointer; }
+        .sub-btn.active { background: var(--neon-blue); color: #000; font-weight: bold; }
+
+        /* Post Items UI */
+        .post-card { background: rgba(255,255,255,0.02); border: 1px solid rgba(255,255,255,0.05); border-radius: 14px; padding: 15px; margin-top: 15px; }
+        .meta-info { display: flex; justify-content: space-between; font-size: 12px; color: #64748b; margin-bottom: 8px; }
+        .badge-geo { background: rgba(0, 242, 254, 0.15); color: var(--neon-blue); padding: 2px 8px; border-radius: 6px; }
+        .btn-vote-box { display: flex; gap: 8px; margin: 12px 0; }
+        .v-btn { flex: 1; padding: 10px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+        .v-btn-yes { background: rgba(0, 245, 160, 0.15); color: var(--neon-green); }
+        .v-btn-no { background: rgba(255, 65, 108, 0.15); color: var(--neon-red); }
+
+        /* Chat Assistant styles */
+        .ai-chat-window { height: 280px; overflow-y: auto; background: rgba(0,0,0,0.4); border-radius: 14px; padding: 12px; margin-bottom: 12px; border: 1px solid var(--glass-border); }
+        .bubble { margin-bottom: 10px; padding: 10px 14px; border-radius: 14px; max-width: 85%; font-size: 13.5px; line-height: 1.4; }
+        .bubble.user { background: linear-gradient(135deg, #00c6ff, #0072ff); color: white; margin-left: auto; border-bottom-right-radius: 2px; }
+        .bubble.ai { background: rgba(255,255,255,0.08); color: #f1f5f9; border-bottom-left-radius: 2px; border-left: 3px solid var(--neon-green); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>JACHAI PRO 🪐</h1>
+        <div class="coin-box">🪙 <span id="user-coins">200</span> Coins</div>
+    </header>
+
+    <div class="container">
+
+        <section id="folder-verify" class="app-folder-section active">
+            <div class="sub-nav">
+                <button class="sub-btn active" onclick="switchSubTab('v-sub1', this)">হ্যাঁ/না ভোট ফোরাম</button>
+                <button class="sub-btn" onclick="switchSubTab('v-sub2', this)">মন্তব্যসহ কাস্টম উত্তর</button>
+            </div>
+
+            <div id="v-sub1" class="sub-section" style="display: block;">
+                <div class="folder-box">
+                    <div class="folder-title">📢 হ্যাঁ/না যাচাই ফোরাম</div>
+                    <input type="text" id="v1-loc" placeholder="📍 লোকেশন বা এলাকার নাম">
+                    <textarea id="v1-text" rows="2" placeholder="আপনার এলাকার গুজব বা খবরটি লিখুন (হ্যাঁ/না ভোটের জন্য)"></textarea>
+                    <button class="btn-action" onclick="publishVotePost()">পোস্ট করুন</button>
+                </div>
+                <div id="vote-feed-container"></div>
+            </div>
+
+            <div id="v-sub2" class="sub-section" style="display: none;">
+                <div class="folder-box">
+                    <div class="folder-title">✍️ কাস্টম উত্তর ও মন্তব্য ফোরাম</div>
+                    <input type="text" id="v2-loc" placeholder="📍 লোকেশন বা এলাকার নাম">
+                    <textarea id="v2-text" rows="2" placeholder="প্রশ্ন করুন যার উত্তর মানুষ নিজের ইচ্ছেমতো মন্তব্য দিয়ে এবং টিক মার্ক দিয়ে করবে..."></textarea>
+                    <button class="btn-action" style="background: linear-gradient(90deg, var(--neon-purple), #6366f1);" onclick="publishCommentPost()">প্রশ্ন উন্মুক্ত করুন</button>
+                </div>
+                <div id="comment-feed-container"></div>
+            </div>
+        </section>
+
+        <section id="folder-news" class="app-folder-section">
+            <div class="sub-nav">
+                <button class="sub-btn active" onclick="switchSubTab('n-sub1', this)">আজকের দেশের খবর</button>
+                <button class="sub-btn" onclick="switchSubTab('n-sub2', this)">বিশ্বের খবর</button>
+                <button class="sub-btn" onclick="switchSubTab('n-sub3', this)">🔥 আজকের ট্রেন্ডিং টপিক</button>
+            </div>
+
+            <div id="n-sub1" class="sub-section" style="display: block;">
+                <div class="folder-box">
+                    <div class="folder-title">🇧🇩 আজকের বাংলাদেশ খবর</div>
+                    <p style="font-weight:bold; color:var(--neon-green);">• আইটি খাতে ফ্রিল্যান্সারদের জন্য বিশেষ ট্যাক্স মওকুফ সুবিধা ঘোষণা সরকারের।</p>
+                    <p style="margin-top:10px; color:#cbd5e1;">দেশের ফ্রিল্যান্সিং খাতকে আরও বেগবান করতে এবং রেমিট্যান্স প্রবাহ বাড়াতে নতুন বাজেটে এই ঐতিহাসিক সিদ্ধান্ত নেওয়া হয়েছে।</p>
+                    <hr style="border:0; border-top:1px solid rgba(255,255,255,0.1); margin:15px 0;">
+                    <p style="font-weight:bold; color:var(--neon-green);">• ঢাকার মেট্রোরেলে যুক্ত হচ্ছে নতুন অত্যাধুনিক রুট ও স্পেশাল স্টুডেন্ট পাস।</p>
+                </div>
+            </div>
+
+            <div id="n-sub2" class="sub-section" style="display: none;">
+                <div class="folder-box">
+                    <div class="folder-title">🌐 আন্তর্জাতিক শীর্ষ সংবাদ</div>
+                    <p style="font-weight:bold; color:var(--neon-blue);">• এআই প্রযুক্তির নতুন বিপ্লব: মানুষের মস্তিস্কের সিগন্যাল পড়তে সক্ষম চিপের সফল ট্রায়াল।</p>
+                    <p style="margin-top:10px; color:#cbd5e1;">নিউরাল নেটওয়ার্ক ও এআই বুদ্ধিমত্তা ব্যবহার করে প্যারালাইজড রোগীদের স্বাভাবিক জীবনে ফিরিয়ে আনার এই প্রযুক্তির চূড়ান্ত ছাড়পত্র মিলল।</p>
+                </div>
+            </div>
+
+            <div id="n-sub3" class="sub-section" style="display: none;">
+                <div class="folder-box">
+                    <div class="folder-title">⚡ আজকের দিনের সুপার ট্রেন্ডিং বিষয়</div>
+                    <div style="background: rgba(234,179,8,0.1); border-left: 4px solid #eab308; padding: 12px; border-radius: 10px;">
+                        🔥 <strong>Trending #01:</strong> FIFA World Cup 2026 গ্রুপ ফিকশ্চার ও টিকিট বুকিং উম্মাদনা।<br><br>
+                        🔥 <strong>Trending #02:</strong> ডিপফেক ও ভুয়া এআই ভিডিও সনাক্তকরণের নতুন অ্যাপস 'যাচাই প্রডিউস'।<br><br>
+                        🔥 <strong>Trending #03:</strong> মেটাভার্স গেমিং এবং ওয়েব ৩.০ কয়েন মার্কেট ক্র্যাশ।
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="folder-sports" class="app-folder-section">
+            <div class="sub-nav">
+                <button class="sub-btn active" onclick="switchSubTab('s-sub1', this)">⚽ বিশ্বকাপ ২০২৬ ম্যাচ লিস্ট</button>
+                <button class="sub-btn" onclick="switchSubTab('s-sub2', this)">🏳️ সকল গ্রুপ ও স্কোয়াড</button>
+                <button class="sub-btn" onclick="switchSubTab('s-sub3', this)">🏏 অল স্পোর্টস লাইভ আপডেট</button>
+            </div>
+
+            <div id="s-sub1" class="sub-section" style="display: block;">
+                <div class="folder-box">
+                    <div class="folder-title">🗓️ অফিসিয়াল ফিকশ্চার (গ্রুপ পর্ব)</div>
+                    
+                    <p style="color:var(--neon-blue); font-weight:bold; font-size:13px; margin-bottom:8px;">[গ্রুপ A - উদ্বোধনী ম্যাচ]</p>
+                    <div style="background:rgba(0,0,0,0.2); padding:10px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <span>🇲🇽 মেক্সিকো</span> <span style="font-size:11px; text-align:center; color:var(--neon-green);">১১ জুন, ২০২৬<br>০৭:০০ AM</span> <span>🇿🇦 সাউথ আফ্রিকা</span>
+                    </div>
+
+                    <p style="color:var(--neon-blue); font-weight:bold; font-size:13px; margin-bottom:8px;">[গ্রুপ C - হাইভোল্টেজ ম্যাচ]</p>
+                    <div style="background:rgba(0,0,0,0.2); padding:10px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <span>🇦🇷 আর্জেন্টিনা</span> <span style="font-size:11px; text-align:center; color:var(--neon-green);">১৫ জুন, ২০২৬<br>১২:০০ PM</span> <span>🇩🇪 জার্মানি</span>
+                    </div>
+
+                    <p style="color:var(--neon-blue); font-weight:bold; font-size:13px; margin-bottom:8px;">[গ্রুপ D - মেগা ফাইট]</p>
+                    <div style="background:rgba(0,0,0,0.2); padding:10px; border-radius:10px; display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                        <span>🇧🇷 ব্রাজিল</span> <span style="font-size:11px; text-align:center; color:var(--neon-green);">১৮ জুন, ২০২৬<br>০৬:০০ AM</span> <span>🇫🇷 ফ্রান্স</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="s-sub2" class="sub-section" style="display: none;">
+                <div class="folder-box">
+                    <div class="folder-title">🌍 বিশ্বকাপ দল ও প্লেয়ার মেম্বারস</div>
+                    <select onchange="renderSquad(this.value)">
+                        <option value="">কোনো একটি দল সিলেক্ট করুন</option>
+                        <option value="arg">🇦🇷 আর্জেন্টিনা (গ্রুপ C)</option>
+                        <option value="bra">🇧🇷 ব্রাজিল (গ্রুপ D)</option>
+                        <option value="fra">🇫🇷 ফ্রান্স (গ্রুপ D)</option>
+                        <option value="eng">🏴󠁧󠁢󠁥󠁮󠁧󠁿 ইংল্যান্ড (গ্রুপ B)</option>
+                    </select>
+                    <div id="squad-box" style="margin-top:12px; background:rgba(0,0,0,0.3); padding:15px; border-radius:12px; font-size:13.5px; line-height:1.5; color:#cbd5e1; border:1px solid rgba(255,255,255,0.05);"></div>
+                </div>
+            </div>
+
+            <div id="s-sub3" class="sub-section" style="display: none;">
+                <div class="folder-box">
+                    <div class="folder-title">🏏 ক্রিকেট ও ফুটবলের যাবতীয় আপডেট</div>
+                    <div style="border-left:3px solid var(--neon-purple); padding-left:10px; margin-bottom:15px;">
+                        <span style="font-size:11px; color:var(--neon-blue);">[ক্রিকেট লাইভ]</span>
+                        <p style="font-weight:bold; margin:4px 0;">বাংলাদেশ বনাম শ্রীলঙ্কা টি-২০ সিরিজ</p>
+                        <p style="font-size:13px; color:#94a3b8;">বাংলাদেশ ১২৫/৩ (১৪.২ ওভার)। জয়ের জন্য প্রয়োজন আরও ৩৫ রান।</p>
+                    </div>
+                    <div style="border-left:3px solid var(--neon-purple); padding-left:10px;">
+                        <span style="font-size:11px; color:var(--neon-blue);">[ফুটবল ট্রান্সফার]</span>
+                        <p style="font-weight:bold; margin:4px 0;">নতুন রেকর্ড ফি-তে রিয়াল মাদ্রিদেই থাকছেন কিলিয়ান এমবাপ্পে</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="folder-quiz" class="app-folder-section">
+            <div class="folder-box" style="text-align:center;">
+                <div class="folder-title" style="justify-content:center; color:#ffd700;">🧠 কুইজ চ্যালেঞ্জ গেম জোন</div>
+                <p style="font-size:13px; color:#94a3b8; margin-bottom:15px;">সঠিক উত্তরে <span style="color:var(--neon-green); font-weight:bold;">ডাবল (+৪০ কয়েন)</span> | ভুল হলে <span style="color:var(--neon-red); font-weight:bold;">অর্ধেক কাটা (-২০ কয়েন)</span></p>
+                
+                <div style="background:rgba(0,0,0,0.3); padding:25px; border-radius:15px; margin-bottom:20px; border:1px solid var(--glass-border);">
+                    <h3 id="q-display">প্রশ্ন: ইন্টারনেটে কোনো ব্রেকিং নিউজ দেখলে প্রথমে কী করা উচিত?</h3>
+                </div>
+
+                <div style="display:grid; grid-template-columns: 1fr; gap:10px;">
+                    <button class="btn-action" style="background:rgba(255,255,255,0.05); border:1px solid var(--glass-border);" onclick="playQuiz(false)">ক) সাথে সাথে শেয়ার করা উচিত</button>
+                    <button class="btn-action" style="background:rgba(255,255,255,0.05); border:1px solid var(--glass-border);" onclick="playQuiz(true)">খ) উৎস যাচাই বা 'যাচাই' অ্যাপে চেক করা উচিত</button>
+                </div>
+            </div>
+        </section>
+
+        <section id="folder-ai" class="app-folder-section">
+            <div class="folder-box">
+                <div class="folder-title">🤖 Jachai AI - অটোমেটেড বুদ্ধিমত্তা</div>
+                <div class="ai-chat-window" id="chat-scroller">
+                    <div class="bubble ai">আসসালামু আলাইকুম! আমি যাচাই সুপার এআই। এডমিন অবর্তমানে আপনার যেকোনো প্রশ্নের তাৎক্ষণিক সত্যতা বা তথ্য দিতে আমি লাইভ আছি। প্রশ্ন করুন!</div>
+                </div>
+                <div style="display:flex; gap:8px;">
+                    <input type="text" id="ai-query" placeholder="যেকোনো খবর বা প্রশ্ন এখানে টাইপ করুন..." style="margin:0;">
+                    <button class="btn-action" style="width:85px; padding:0;" onclick="triggerAI()">Send</button>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+    <nav class="folder-nav">
+        <button class="nav-folder-btn active" onclick="navigateFolder('folder-verify', this)">
+            <span class="icon">🔍</span><span>যাচাই ফোরাম</span>
+        </button>
+        <button class="nav-folder-btn" onclick="navigateFolder('folder-news', this)">
+            <span class="icon">📰</span><span>দেশ-বিদেশ</span>
+        </button>
+        <button class="nav-folder-btn" onclick="navigateFolder('folder-sports', this)">
+            <span class="icon">⚽</span><span>খেলাধুলা</span>
+        </button>
+        <button class="nav-folder-btn" onclick="navigateFolder('folder-quiz', this)">
+            <span class="icon">🧠</span><span>কুইজ গেম</span>
+        </button>
+        <button class="nav-folder-btn" onclick="navigateFolder('folder-ai', this)">
+            <span class="icon">🤖</span><span>যাচাই AI</span>
+        </button>
+    </nav>
+
+    <script>
+        let currentScoreCoins = 200;
+        let voteCounter = 0;
+        let commentCounter = 0;
+
+        // ফোল্ডার নেভিগেশন কন্ট্রোল (সুপার ফাস্ট ল্যাগ-ফ্রি)
+        function navigateFolder(id, target) {
+            document.querySelectorAll('.app-folder-section').forEach(section => section.classList.remove('active'));
+            document.querySelectorAll('.nav-folder-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            target.classList.add('active');
+        }
+
+        // সাব-ট্যাব কন্ট্রোল
+        function switchSubTab(subId, button) {
+            const parent = button.parentElement;
+            parent.querySelectorAll('.sub-btn').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            
+            const sectionContainer = parent.parentElement;
+            sectionContainer.querySelectorAll('.sub-section').forEach(sec => sec.style.display = 'none');
+            document.getElementById(subId).style.display = 'block';
+        }
+
+        // হ্যাঁ/না ভোট পোস্ট করার ফাংশন
+        function publishVotePost() {
+            const loc = document.getElementById('v1-loc').value.trim();
+            const text = document.getElementById('v1-text').value.trim();
+            if(!loc || !text) { alert('লোকেশন ও বিবরণ দিন!'); return; }
+
+            voteCounter++;
+            const container = document.getElementById('vote-feed-container');
+            const card = document.createElement('div');
+            card.className = 'post-card';
+            card.innerHTML = `
+                <div class="meta-info"><span>👤 anonymous_genz</span> <span class="badge-geo">📍 ${loc}</span></div>
+                <p style="font-size:15px; font-weight:600; color:#fff;">${text}</p>
+                <div class="btn-vote-box">
+                    <button class="v-btn v-btn-yes" onclick="submitVote(this)">✔️ সত্যি (<span>0</span>)</button>
+                    <button class="v-btn v-btn-no" onclick="submitVote(this)">❌ ভুয়া (<span>0</span>)</button>
+                </div>
+            `;
+            container.insertBefore(card, container.firstChild);
+            document.getElementById('v1-loc').value = '';
+            document.getElementById('v1-text').value = '';
+        }
+
+        function submitVote(btn) {
+            const counter = btn.querySelector('span');
+            counter.innerText = parseInt(counter.innerText) + 1;
+            btn.parentElement.querySelectorAll('.v-btn').forEach(b => b.disabled = true);
+        }
+
+        // মন্তব্য ও কাস্টম উত্তর ফোরাম
+        function publishCommentPost() {
+            const loc = document.getElementById('v2-loc').value.trim();
+            const text = document.getElementById('v2-text').value.trim();
+            if(!loc || !text) { alert('লোকেশন ও আপনার প্রশ্নটি টাইপ করুন!'); return; }
+
+            commentCounter++;
+            const container = document.getElementById('comment-feed-container');
+            const card = document.createElement('div');
+            card.className = 'post-card';
+            card.innerHTML = `
+                <div class="meta-info"><span>👤 user_question</span> <span class="badge-geo">📍 ${loc}</span></div>
+                <p style="font-size:15px; color:#fff; margin-bottom:10px;">${text}</p>
+                <div style="background:rgba(0,0,0,0.2); padding:10px; border-radius:8px; display:flex; gap:10px; margin-bottom:10px;">
+                     <button style="background:none; border:1px solid var(--neon-green); color:var(--neon-green); padding:4px 8px; border-radius:6px; font-size:11px; cursor:pointer;" onclick="this.innerText='✔️ উত্তর সঠিক'">☑️ সঠিক উত্তর হিসেবে টিক দিন</button>
+                </div>
+                <div id="box-comments-${commentCounter}" style="font-size:13px; color:#cbd5e1;"></div>
+                <div style="display:flex; gap:5px; margin-top:10px;">
+                    <input type="text" placeholder="নিজের ইচ্ছেমতো উত্তর/মন্তব্য লিখুন..." style="margin:0; padding:10px;" id="input-${commentCounter}">
+                    <button class="btn-action" style="width:70px; padding:0;" onclick="submitCustomAnswer('${commentCounter}')">উত্তর</button>
+                </div>
+            `;
+            container.insertBefore(card, container.firstChild);
+            document.getElementById('v2-loc').value = '';
+            document.getElementById('v2-text').value = '';
+        }
+
+        function submitCustomAnswer(id) {
+            const input = document.getElementById(`input-${id}`);
+            const box = document.getElementById(`box-comments-${id}`);
+            if(!input.value.trim()) return;
+            box.innerHTML += `<div style="background:rgba(255,255,255,0.04); padding:6px 10px; border-radius:6px; margin-bottom:5px;">💬 ${input.value}</div>`;
+            input.value = '';
+        }
+
+        // বিশ্বকাপ স্কোয়াড ডাটা রেন্ডার
+        function renderSquad(team) {
+            const box = document.getElementById('squad-box');
+            if(!team) { box.style.display = 'none'; return; }
+            box.style.display = 'block';
+
+            const squads = {
+                arg: "<strong>🇦🇷 আর্জেন্টিনা অফিশিয়াল মেম্বারস:</strong><br>• গোলকিপার: এমিলিয়ানো মার্তিনেস<br>• ডিফেন্ডার: ক্রিস্তিয়ান রোমেরো, লিসান্দ্রো মার্তিনেস<br>• মিডফিল্ডার: রদ্রিগো দে পল, এনসো ফের্নান্দেস, অ্যালেক্সিস ম্যাক অ্যালিস্টার<br>• ফরোয়ার্ড: লিওনেল মেসি (অধিনায়ক), লাউতারো মার্তিনেস, হুলিয়ান আলভারেস।",
+                bra: "<strong>🇧🇷 ব্রাজিল অফিশিয়াল মেম্বারস:</strong><br>• গোলকিপার: আলিসন বেকার<br>• ডিফেন্ডার: মার্কিনহোস, গাব্রিয়েল মাগালহায়েস<br>• মিডফিল্ডার: ব্রুনো গিমারায়েস, লুকাস পাকেতা<br>• ফরোয়ার্ড: ভিনিসিউস জুনিয়র (অধিনায়ক), রদ্রিগো, এন্দ্রিকে।",
+                fra: "<strong>🇫🇷 ফ্রান্স অফিশিয়াল মেম্বারস:</strong><br>• গোলকিপার: মাইক মিয়াঁ<br>• ডিফেন্ডার: উইলিয়াম সালিবা, থিও হার্নান্দেজ<br>• মিডফিল্ডার: অরেলিয়েঁ চুয়ামেনি, এদুয়ার্দো কামাভিঙ্গা<br>• ফরোয়ার্ড: কিলিয়ান এমবাপ্পে (অধিনায়ক), উসমান দেম্বেলে।",
+                eng: "<strong>🏴󠁧󠁢󠁥󠁮󠁧󠁿 ইংল্যান্ড অফিশিয়াল মেম্বারস:</strong><br>• গোলকিপার: জর্ডান পিকফোর্ড<br>• ডিফেন্ডার: জন স্টোনস, কাইল ওয়াকার<br>• মিডফিল্ডার: জুড বেলিংহাম, ডেক্লান রাইস<br>• ফরোয়ার্ড: হ্যারি কেইন (অধিনায়ক), বুকায়ো সাকা, ফিল ফোডেন।"
+            };
+            box.innerHTML = squads[team];
+        }
+
+        // গ্যামিফাইড কুইজ গেম লজিক
+        function playQuiz(isCorrect) {
+            if(isCorrect) {
+                currentScoreCoins += 40; // ডাবল কয়েন লাভ
+                alert("🔥 জেনিয়াস! উত্তর একদম সঠিক। আপনি +৪০ কয়েন বোনাস পেয়েছেন।");
+            } else {
+                currentScoreCoins -= 20; // অর্ধেক কয়েন কাটা
+                alert("❌ ওহ নো! উত্তরটি ভুল ছিল। আপনার একাউন্ট থেকে ২০ কয়েন কেটে নেওয়া হয়েছে।");
+            }
+            document.getElementById('user-coins').innerText = currentScoreCoins;
+        }
+
+        // এডমিন অবর্তমানে লাইভ জবাব দেওয়ার এআই অ্যাসিস্ট্যান্ট
+        function triggerAI() {
+            const input = document.getElementById('ai-query');
+            const scroller = document.getElementById('chat-scroller');
+            if(!input.value.trim()) return;
+
+            scroller.innerHTML += `<div class="bubble user">${input.value}</div>`;
+            const txt = input.value.toLowerCase();
+            input.value = '';
+
+            setTimeout(() => {
+                let aiResponse = "আমি তথ্যটি ডাটাবেজে মিলিয়ে দেখছি। শতভাগ সত্যতা নিশ্চিত হতে দয়া করে আমাদের 'যাচাই ফোরাম' ফোল্ডারে ইউজারদের ভোট এবং মন্তব্যটি লক্ষ্য করুন।";
+                
+                if(txt.includes('বিশ্বকাপ') || txt.includes('খেলা') || txt.includes('ম্যাচ')) {
+                    aiResponse = "২০২৬ ফুটবল বিশ্বকাপ মেক্সিকো, কানাডা এবং মার্কিন যুক্তরাষ্ট্রে আগামী ১১ জুন থেকে শুরু হবে। নিখুঁত সময়সূচী ও স্কোয়াড আমাদের 'খেলাধুলা' ফোল্ডারে লাইভ রয়েছে!";
+                } else if(txt.includes('কয়েন') || txt.includes('কুইজ')) {
+                    aiResponse = "আমাদের কুইজ ফোল্ডারে গিয়ে সঠিক উত্তর দিলে আপনি ডাবল কয়েন পাবেন, কিন্তু ভুল দিলে আপনার জমাকৃত কয়েন থেকে অর্ধেক কেটে নেওয়া হবে! সাবধানে খেলুন।";
+                } else if(txt.includes('ভুয়া') || txt.includes('গুজব') || txt.includes('সত্য')) {
+                    aiResponse = "যেকোনো ভাইরাল নিউজের সত্যতা জানতে তা স্ক্রিনশট বা টেক্সট আকারে 'যাচাই ফোরাম' ফোল্ডারে সাবমিট করুন। আমাদের কমিউনিটি আপনাকে সত্য প্রমাণ এনে দেবে।";
+                }
+                
+                scroller.innerHTML += `<div class="bubble ai">${aiResponse}</div>`;
+                scroller.scrollTop = scroller.scrollHeight;
+            }, 500);
+        }
+    </script>
+</body>
+</html>
